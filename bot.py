@@ -8,8 +8,6 @@ from telegram import constants
 TOKEN = "8578619313:AAHRyfKU2DeX8ObblI24l4NlQeI-LPHgxts"
 
 # --- KEEP ALIVE SERVER ---
-# This tiny web server tells the hosting provider "I am alive"
-# It listens on port 8080 (or whatever the environment provides)
 flask_app = Flask(__name__)
 
 @flask_app.route('/')
@@ -18,18 +16,15 @@ def index():
 
 @flask_app.route('/healthz')
 def healthz():
-    # Render/Health checks look for a 200 OK response
     return make_response("OK", 200)
 
 def run_http_server():
-    # Render requires the app to listen on port 10000 or the $PORT env variable.
-    # We default to 8080 if not set.
     port = int(os.environ.get("PORT", 8080))
     flask_app.run(host='0.0.0.0', port=port)
 
 def keep_alive():
     t = Thread(target=run_http_server)
-    t.daemon = True # Daemon threads exit when the main program exits
+    t.daemon = True 
     t.start()
 
 # --- GLOBAL STATE STRINGS ---
@@ -43,7 +38,7 @@ def get_status_description(status):
     desc = {
         "bane": "<b>Bane</b>: This unit is dealt 1 true damage at the start of each of its turns",
         "blind": "<b>Blind</b>: This unit considers all units to be opposing units. If this unit engages, it can only target the strongest adjacent unit",
-        "daze": "<b>Daze</b>: This unit cannot roll dice on the same turn it moves,and it cannot move on the same turn it rolls dice. At the end of this unit’s turn, remove this die.",
+        "daze": "<b>Daze</b>: This unit cannot roll dice on the same turn it moves, and it cannot move on the same turn it rolls dice. At the end of this unit’s turn, remove this die.",
         "fear": "<b>Fear</b>: The effects of this unit’s non-Combat skills are ignored. This effect does not apply to skill dice already in active slots or the cooldown track.",
         "maim": "<b>Maim</b>: When this unit rolls Combat skill dice, the total damage rolled is reduced by half, then rounded down. This effect does not apply to true damage",
         "stealth": "<b>Stealth</b>: This unit can only be targeted by opposing units that were adjacent to it at the start of the current turn. After this unit deals damage, this die is removed",
@@ -67,13 +62,12 @@ def get_keyword_description(keyword, province=None):
         return f"<b>Native ({p})</b>: No effect."
 
     descriptions = {
-        # REACTION KEYWORDS
         "chilblain": "<b>Chilblain</b>: After this unit is engaged by an adventurer who is not using a weapon, that adventurer gains light fatigue equal to # of players",
         "dispel": "<b>Dispel</b>: After this unit is engaged by an adventurer in Magic Battle Form or by a Daedra unit, this unit deals # of players true damage to the engaging unit, even if defeated",
         "divert": "<b>Divert</b>: This unit cannot lose its last HP unless it is already at 1 HP prior to taking damage",
         "dodge": "<b>Dodge</b>: When this unit is engaged by an opposing unit, prevent damage dealt to this unit equal to the number of rolled skill dice that do not deal damage",
         "elusive": "<b>Elusive</b>: This unit prevents all damage (including true damage) dealt by units that were not adjacent to it at the start of the current turn",
-        "ethereal": "<b>Ethereal</b>: When this unit is dealt damage by an adventurer not in Magic Bettle Form, this unit prevents # of players damage",
+        "ethereal": "<b>Ethereal</b>: When this unit is dealt damage by an adventurer not in Magic Battle Form, this unit prevents # of players damage",
         "instigate": "<b>Instigate</b>: After this unit is defeated, each adventurer immediately draws a random level 1 enemy and deploys it to the closest unoccupied hex to them",
         "ironbark": "<b>Iron Bark</b>: When this unit is dealt damage by non-adjacent units, its defense is increased by 1 for that engage",
         "penumbra": "<b>Penumbra</b>: After this unit is defeated, it replaces the weakest allied non-quest unit and assumes that unit’s HP and status dice. The replaced unit is returned to its enemy bag",
@@ -81,9 +75,8 @@ def get_keyword_description(keyword, province=None):
         "reward": "<b>Reward</b>: After this unit defeated, each adventurer chooses and gains 1 of the following: 1 legendary item; 5 tenacity; advance Health stat by 1, if possible",
         "riposte": "<b>Riposte</b>: Each turn, the first time this unit is dealt damage by an adjacent opposing unit, this unit will then deal # damage back, so long as it was not defeated",
         "rot": "<b>Rot</b>: After this unit is defeated by an adventurer, that adventurer gains 1 overfatigue",
-        "shatter": "<b>Shatter</b>: ach turn, the first time this unit is engaged by an adventurer who is not overtaxing a weapon, that adventurer must discard a weapon from a ready slot after the engage",
+        "shatter": "<b>Shatter</b>: each turn, the first time this unit is engaged by an adventurer who is not overtaxing a weapon, that adventurer must discard a weapon from a ready slot after the engage",
         "stalwart": "<b>Stalwart</b>: This unit cannot lose more than 1 HP in a single turn",
-        # PHASE 1-5 KEYWORDS
         "lord": "<b>Lord</b>: At the start of this unit’s turn, set aside a level 5 Daedra from the enemy bag. If no level 5 Daedra are available, this unit increases its Combat stat by 2 for its engage this turn. At the end of this unit’s turn, deploy the set-aside unit to the closest unoccupied hex.",
         "motivate": "<b>Motivate</b>: At the start of this unit’s turn, all adjacent allied units gain 1 tenacity, and all adjacent opposing units lose 1 tenacity",
         "recover": "<b>Recover</b>: At the start of this unit’s turn, it heals for # of players HP",
@@ -111,7 +104,6 @@ def get_keyword_description(keyword, province=None):
         "unbridled": "<b>Unbridled</b>: Before this unit deals damage, roll 1 D6. If the result is 3-6, the damage it rolled will be dealt as true damage, and this unit deals 1 additional true damage to each adventurer. If this battle takes place in High Rock, also increase unrest by 1 on a result of 3-6",
         "vindicative": "<b>Vindicative</b>: This unit increases its Combat stat by the number of opposing adventurers",
         "vinesnare": "<b>Vinesnare</b>: After this unit’s engage, its target must drain 1 available Combat skill die",
-        # PHASE 7
         "bide": "<b>Bide</b>: If this unit does not move on its turn, it heals for 2 HP at the end of its turn",
         "decay": "<b>Decay</b>: At the end of this unit’s turn, it is dealt 1 true damage",
         "necromancy": "<b>Necromancy</b>: At the end of this unit’s turn, deploy the top unit of the defeated stack to the closest unoccupied hex to this unit with # of players HP. This new enemy does not take a turn this round",
@@ -169,22 +161,18 @@ def create_adventurer_action_keyboard(move_count, has_engaged, turn_count, activ
         if move_count > 0: allow_engage = False
         if has_engaged: allow_move = False
 
-    # 1. Move
     if move_count < 2 and move_count != 3 and allow_move:
         if move_count == 0 and not has_engaged: buttons.append(InlineKeyboardButton("Move (1st action)", callback_data=f'adv_move/1/False/{turn_count}'))
         elif move_count == 1 and not has_engaged: buttons.append(InlineKeyboardButton("Move (2nd action)", callback_data=f'adv_move/2/False/{turn_count}'))
         elif move_count == 0 and has_engaged: buttons.append(InlineKeyboardButton("Move (1st action)", callback_data=f'adv_move/1/True/{turn_count}'))
     
-    # 2. Engage
     if move_count != 2 and allow_engage:
         if not has_engaged: buttons.append(InlineKeyboardButton("Engage (1st)", callback_data=f'adv_engage_first/{move_count}/{turn_count}'))
         else: buttons.append(InlineKeyboardButton("Engage (> 1st)", callback_data=f'adv_engage_next/{move_count}/{turn_count}'))
     
-    # 3. Class Ability
     state_str_for_ability = f"{move_count}/{has_engaged}/{turn_count}"
     buttons.append(InlineKeyboardButton("Use Class Ability", callback_data=f'adv_ability/{state_str_for_ability}'))
     
-    # 4. Explore
     if move_count == 0 and allow_move:
         buttons.append(InlineKeyboardButton("Explore [Delve only]", callback_data=f'adv_explore/{state_str_for_ability}'))
 
@@ -216,8 +204,8 @@ def create_unit_phase_keyboard(prefix, phase_code, turn_count, has_fear=False):
         next_callback = f'{prefix}_phase5_menu/{turn_count}'
     elif phase_code == 'p5': 
         keywords = ["Aggressive", "Arcane", "Bane", "Bladed", "Blind", "Daze", "Enfeeble", "Intimidate", "Maim", "Subdue", "True Strike", "Unbridled", "Vindicative", "Vinesnare"]
-        if prefix == 'comp': next_callback = f'{prefix}_phase6_menu/{turn_count}' 
-        else: next_callback = f'{prefix}_target_choice/{turn_count}'
+        # FIX: Ensure both companions and enemies advance to phase 6
+        next_callback = f'{prefix}_phase6_menu/{turn_count}'
     elif phase_code == 'p7': 
         keywords = ["Bide", "Decay", "Lord", "Necromancy", "Necrotic", "Ritual", "Siphon"]
         next_callback = f'turn_{prefix}_complete/{turn_count}'
@@ -266,7 +254,7 @@ def create_native_province_keyboard(origin, state_str):
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = "Welcome to the unofficial bot for the book-keeping of <b>The Elder Scrolls: Betrayal of the Second Era</b>\n\nUse /gamephase to start your game phase\nUse /battleround to start a battle round"
-    await update.message.reply_text(text)
+    await update.message.reply_text(text, parse_mode=constants.ParseMode.HTML)
 
 async def gamephase(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = """This is the bookkeeping aid for the <b>Game Phases</b>!
@@ -386,7 +374,7 @@ Select more statuses or "All statuses selected/No statuses":"""
 
     # --- ADVENTURER TURN ---
     elif callback_data == 'adv_action_menu':
-        text_to_send = f"""<b>Adventurer {adv_turn_count}</b>[A]: 
+        text_to_send = f"""<b>Adventurer {adv_turn_count}</b>: 
 
 • Trigger "start of turn" abilities if pertinent
 • Recover dice from Cooldown Track equal to Cooldown stat:
@@ -434,14 +422,14 @@ Who is the target of the attack?"""
     elif callback_data == 'adv_ability':
         text_to_send = f"""<i>Adventurer {int(parts[3])}</i> -  <b>Class ability action</b>
 
-Spend the required tenacity to activate a Class ability from you Class sheet
+Spend the required tenacity to activate a Class ability from your Class sheet
 
 What action do you want to do next?"""
         statuses = context.user_data.get('unit_statuses', [])
         reply_markup_to_send = create_adventurer_action_keyboard(int(parts[1]), parts[2]=='True', int(parts[3]), active_statuses=statuses)
         
     elif callback_data == 'adv_explore':
-        text_to_send = f"""<i>Adventurer {int(parts[3])}</i> - <b>Explore action<b>
+        text_to_send = f"""<i>Adventurer {int(parts[3])}</i> - <b>Explore action</b>
 <b>Explore blocks any Move action!</b> 
 
 Select an explorable hex <i>within range</i> and <i>in sight</i> and trigger Delve Exploration.
@@ -456,7 +444,7 @@ What action do you want to do next?"""
         reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton(f"Next Adventurer ({turn+1})", callback_data=f'adv_status_check/{turn+1}')], [InlineKeyboardButton("Companions", callback_data='comp_check/1')]])
         text_to_send = f"""<i>Adventurer {turn}</i> - End of Turn
         
-Trigger abilities with "End of Turn " timing.
+Trigger abilities with "End of Turn" timing.
 
 Ready for the next Adventurer or Companion turns."""
     
@@ -545,13 +533,17 @@ Does this unit have one of these keywords?"""
         log = format_log(context.user_data.get('current_phase_log', []))
         context.user_data['current_phase_log'] = []
         current_unit = 'Companion' if prefix == 'comp' else 'Enemy'
-        text_to_send = f"""<i>{current_unit} {turn}</i> - <b>Targeting</b>
+        
+        if prefix == 'comp':
+            text_to_send = f"""<i>{current_unit} {turn}</i> - <b>Targeting</b>
 {log}
 
 Refer to the companion's range and target icons to choose a unit in sight and range to target.
 Priority icons are ignored.
 
-Does the {current_unit} have one of the following keywords?""" if prefix == 'comp' else f"""<i>{current_unit} {turn}</i> - <b>Targeting</b>
+Does the {current_unit} have one of the following keywords?"""
+        else:
+            text_to_send = f"""<i>{current_unit} {turn}</i> - <b>Targeting</b>
 {log}
 
 Target units up to enemy's target value within its range and in sight, in the order of its priority icon.
@@ -559,7 +551,7 @@ Target units up to enemy's target value within its range and in sight, in the or
 Does the {current_unit} have one of the following keywords?"""
         reply_markup_to_send = create_unit_phase_keyboard(prefix, 'p5', turn)
 
-    # 6. Companion/Enemy Reaction Phase (P5 -> P6)
+    # 6. Reaction Phase (P5 -> P6)
     elif callback_data == 'comp_phase6_menu' or callback_data == 'enemy_phase6_menu':
         prefix = 'comp' if 'comp' in callback_data else 'enemy'
         turn = comp_turn_count if prefix == 'comp' else enemy_turn_count
@@ -624,7 +616,7 @@ Select First Target:"""
             move_count = int(parts[3]) if len(parts) > 3 else 0
             desc = get_keyword_description("native", province)
             context.user_data.setdefault('current_target_kw', []).append(desc)
-            text_to_send = f"""Added {desc}\nSelect more or "All keywords selected/No keywords":"""
+            text_to_send = f"""Added {desc}\nSelect more or "Finish this Target":"""
             reply_markup_to_send = create_reaction_keyword_keyboard(prefix, turn, move_count)
         else:
             prefix = parts[0].split('_')[0]
@@ -638,7 +630,7 @@ Select First Target:"""
             else:
                 desc = get_keyword_description(keyword)
                 context.user_data.setdefault('current_target_kw', []).append(desc)
-                text_to_send = f"""Added {desc}\nSelect more or "All keywords selected/No keywords":"""
+                text_to_send = f"""Added {desc}\nSelect more or "Finish this Target":"""
                 reply_markup_to_send = create_reaction_keyword_keyboard(prefix, turn, move_count)
 
     elif '_react_target_done' in callback_data:
@@ -659,7 +651,7 @@ Select First Target:"""
         move_count = int(parts[2]) if len(parts) > 2 else 0
         all_targets = context.user_data.get('all_targets_log', [])
         summary = "\n\n".join(all_targets) if all_targets else "No targets."
-        text_to_send = f"""<i>Adventurer {turn}</i> - <b>Units Reactions</b>
+        text_to_send = f"""<i>Units Reactions</i>
 
 {summary}
 
@@ -669,10 +661,7 @@ What action do you want to do next?"""
         
         if prefix == 'adv':
             reply_markup_to_send = create_adventurer_action_keyboard(move_count, True, turn, active_statuses=statuses)
-        elif prefix == 'comp':
-            text_to_send += "\n\nProceed to End of Turn phase."
-            reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Next", callback_data=f'{prefix}_phase7_menu/{turn}')]])
-        elif prefix == 'enemy':
+        else:
             text_to_send += "\n\nProceed to End of Turn phase."
             reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Next", callback_data=f'{prefix}_phase7_menu/{turn}')]])
 
@@ -683,7 +672,7 @@ What action do you want to do next?"""
         context.user_data['current_phase_log'] = []
         current_unit = 'Companion' if prefix == 'comp' else 'Enemy'
 
-        text_to_send = f"<i>{current_unit} {turn}</i> - <b>End Phase</b>**\n\nDoes the unit have one of these keywords?"
+        text_to_send = f"<i>{current_unit} {turn}</i> - <b>End Phase</b>\n\nDoes the unit have one of these keywords?"
         reply_markup_to_send = create_unit_phase_keyboard(prefix, 'p7', turn)
 
     # --- GENERIC PHASE HANDLER ---
@@ -737,7 +726,7 @@ Trigger any "End of Turn" ability"""
     elif callback_data == 'turn_enemy_complete':
         turn = int(parts[1])
         log = format_log(context.user_data.get('current_phase_log', []))
-        text_to_send = f"""<i>Companion Turn {turn}</i> - <b>End of Turn</b>
+        text_to_send = f"""<i>Enemy Turn {turn}</i> - <b>End of Turn</b>
 {log}
 
 Trigger any "End of Turn" ability"""
@@ -752,7 +741,7 @@ Trigger any "End of Turn" ability"""
 
 1 Resolve the town effect (if triggered now).
 2.1 Draw common and legendary items equal to the shop values.
-2.2 Draw the specified number to skill line tokens.
+2.2 Draw the specified number of skill line tokens.
 3 Eventually complete side quests.
 
 Which location do you want to choose first?"""
@@ -780,40 +769,35 @@ In what hex did your movement end up?"""
         text_to_send = """You failed your quest."""
         reply_markup_to_send = None
 
-    # --- LOCATIONS ---
     elif callback_data == 'loc_town':
-        new_state_string = initial_standard_state_string
         text_to_send = f"""<b>TOWN PHASE</b>
 
 1 Resolve the town effect (if triggered now).
 2.1 Draw common and legendary items equal to the shop values.
-2.2 Draw the specified number to skill line tokens.
+2.2 Draw the specified number of skill line tokens.
 3 Eventually complete side quests.
 
 Which location do you want to choose first?"""
-        reply_markup_to_send = create_town_action_keyboard(False, state_str=new_state_string)
+        reply_markup_to_send = create_town_action_keyboard(False, state_str=initial_standard_state_string)
 
     elif callback_data.startswith('loc_quest'):
         text_to_send = """<b>QUEST HEX</b>
         
 Check Province Gazetteer or side quest card for details. Once resolved, click to proceed to the Reward Phase."""
-        reward_btn_callback = f'reward_standard/non_peaceful'
-        reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data=reward_btn_callback)]])
+        reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data='reward_standard/non_peaceful')]])
 
     elif callback_data.startswith('loc_peaceful'):
         text_to_send = """<b>PEACEFUL HEX</b>
         
 Draw a peaceful encounter card and resolve it.
 Remember to set the card aside once resolved"""
-        reward_btn_callback = f'reward_standard/peaceful'
-        reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data=reward_btn_callback)]])
+        reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data='reward_standard/peaceful')]])
         
     elif callback_data.startswith('loc_conflict'):
         text_to_send = """<b>CONFLICT HEX</b>
         
 Draw a conflict encounter card and resolve it"""
-        reward_btn_callback = f'reward_standard/non_peaceful'
-        reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data=reward_btn_callback)]])
+        reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data='reward_standard/non_peaceful')]])
         
     elif callback_data == 'loc_unstable':
         text_to_send = """<b>UNSTABLE HEX</b>
@@ -827,7 +811,6 @@ Roll the <i>Unstable Encounter Die</i> and select the result below:"""
 Nothing happens"""
         reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data='reward_non_encounter')]])
 
-    # --- ROLLS ---
     elif callback_data == 'roll_peaceful':
         text_to_send = """<b>UNSTABLE PEACEFUL ENCOUNTER</b>
         
@@ -844,30 +827,27 @@ Draw a conflict encounter card and resolve it.
         reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Go to Reward Phase", callback_data='reward_unstable_encounter/non_peaceful')]])
 
     elif callback_data == 'roll_town':
-        new_state_string = initial_caravan_state_string
         text_to_send = f"""<b>UNSTABLE TOWN: CARAVAN </b>
 
 1 Resolve the town effect (if triggered now).
 2.1 Draw common and legendary items equal to the shop values.
-2.2 Draw the specified number to skill line tokens.
+2.2 Draw the specified number of skill line tokens.
 3 Eventually complete side quests.
 
 Which location do you want to choose first?"""
-        reply_markup_to_send = create_town_action_keyboard(False, state_str=new_state_string)
+        reply_markup_to_send = create_town_action_keyboard(False, state_str=initial_caravan_state_string)
 
-    # --- TOWN ACTIONS ---
     elif callback_data.startswith('action_town_') and 'overland' not in callback_data:
         action_descriptions = {
             'action_town_shop': "<b>Shop</b>\nTake 1 item from all the available ones.",
             'action_town_trainer': "<b>Trainer</b>\nAdd 1 available skill line.",
-            'action_town_inn': "<b>Inn</b>\nHeal to max HP; remove all fatigue and status dice from CD track; recover all drained and exhaused skill dice.",
+            'action_town_inn': "<b>Inn</b>\nHeal to max HP; remove all fatigue and status dice from CD track; recover all drained and exhausted skill dice.",
             'action_town_quest': "<b>Quest Board</b>\nDraw 2 side quests; take 0 or 1 of them; discard unchosen ones.",
             'action_town_guild': "<b>Guild Kiosk</b>\nUse guild action from guild card.",
             'action_town_square': "<b>Town Square</b>\nTrigger the Town square ability.",
-            'action_town_alchemy': "<b>Alchemy Station</b>\nRefresh 1 experded potion."
+            'action_town_alchemy': "<b>Alchemy Station</b>\nRefresh 1 expended potion."
         }
         
-        # Determine Logic Variables from parsed parts (Global Init)
         next_ac = current_action_count + 1
         next_sq = 'used' if callback_data == 'action_town_square' else square_state
         town_state = f"{next_sq}/{next_ac}/{town_type}/{encounter_type}"
@@ -879,7 +859,6 @@ Which location do you want to choose first?"""
         else: reply_markup_to_send = create_town_action_keyboard(next_sq == 'used', state_str=town_state)
 
     elif callback_data == 'town_action_more_yes':
-        # Reuse extracted parts: square_state, current_action_count, etc.
         text_to_send = f"Action #{current_action_count+1}\n\nWhich location?"
         reply_markup_to_send = create_town_action_keyboard(square_state == 'used', state_str=f"{square_state}/{current_action_count}/{town_type}/{encounter_type}")
 
@@ -888,28 +867,21 @@ Which location do you want to choose first?"""
         cb = 'reward_town_caravan' if town_type == 'caravan' else 'reward_non_encounter'
         reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("Reward Phase", callback_data=cb)]])
 
-    # --- REWARD & XP ---
     elif callback_data.startswith('reward_standard'):
         eod_type = parts[1]
-        text_to_send = f"""• Gain XPs & other rewards from the encounter. The party leader notes them on the XP Dial, then every player notes them on their mat (keep in mind if extra than 3).
-• (Skyshard XPs are gained even if the encounter is unsuccessful <b>only if</b> the Delve objective is "Uncover")
-• Gain bonus XPs (don't note them on the XP Dial)
-• Gain eventual rewards (cards or side quests in towns)
-• Note down special achievements gained
-• Untrain skill lines completely or singular skill dice or stats. No XP restored this way. Combat, Health and Stamina cannot be untrained completely, Magicka can.
+        text_to_send = f"""• Gain XPs & other rewards from the encounter.
+• (Skyshard XPs are gained even if unsuccessful if objective is "Uncover")
+• Gain bonus XPs & rewards.
+• Untrain skill lines/stats (No XP restored).
 
 Do you wish to spend XPs now?"""
         reply_markup_to_send = create_xp_spend_yes_no_keyboard(eod_type)
 
     elif callback_data.startswith('reward_unstable_encounter'):
         eod_type = parts[1]
-        text_to_send = f"""• Gain XPs & other rewards from the encounter. The party leader notes them on the XP Dial, then every player notes them on their mat (keep in mind if extra than 3).
-• (Skyshard XPs are gained even if the encounter is unsuccessful <b>only if</b> the Delve objective is "Uncover")
-• Gain bonus XPs (don't note them on the XP Dial)
-• Gain eventual rewards (cards or side quests in towns)
-• Gain 2 tenacity
-• Note down special achievements gained
-• Untrain skill lines completely or singular skill dice or stats. No XP restored this way. Combat, Health and Stamina cannot be untrained completely, Magicka can.
+        text_to_send = f"""• Gain XPs & other rewards.
+• Gain 2 tenacity.
+• Untrain skill lines/stats.
 
 Do you wish to spend XPs now?"""
         reply_markup_to_send = create_xp_spend_yes_no_keyboard(eod_type)
@@ -917,9 +889,8 @@ Do you wish to spend XPs now?"""
     elif callback_data.startswith('reward_non_encounter') or callback_data == 'reward_town_caravan':
         eod_type = 'non_peaceful'
         extra_text = "• Gain 2 tenacity\n" if callback_data == 'reward_town_caravan' else ""
-        text_to_send = f"""• Gain eventual rewards (cards or side quests in towns)
-{extra_text}• Note down special achievements gained
-• Untrain skill lines completely or singular skill dice or stats. No XP restored this way. Combat, Health and Stamina cannot be untrained completely, Magicka can.
+        text_to_send = f"""• Gain rewards/quest progress.
+{extra_text}• Untrain skill lines/stats.
 
 Do you wish to spend XPs now?"""
         reply_markup_to_send = create_xp_spend_yes_no_keyboard(eod_type)
@@ -929,25 +900,14 @@ Do you wish to spend XPs now?"""
         reply_markup_to_send = create_xp_options_keyboard(parts[1])
 
     elif callback_data == 'xp_spend_no':
-        text_to_send = """If you have unspent XPs exceeding 3, you <b>MUST</b> convert them to Tenacity, until you reach 3 XPs stored.
-Track eventual quest progresses in the campaign journal"""
+        text_to_send = "If stored XP > 3, you MUST convert excess to Tenacity.\nTrack progress in journal."
         reply_markup_to_send = InlineKeyboardMarkup([[InlineKeyboardButton("End of Day", callback_data=f'end_of_day_start/{parts[1]}')]])
 
     elif callback_data.startswith('xp_use_'):
         action = parts[0].split('_')[-1]
-        if action == 'attribute':
-            txt = "Spend the required XP (see 1st empty column) to add a stat token or a skill line.\nYou must have that skill line trained."
-        elif action == 'cooldown':
-            txt = "Spend the required XP to increase the cooldown stat."
-        elif action == 'tenacity':
-            txt = "Convert XPs in Tenacity."
-        else:
-            txt = f"XP Spent: {action}"
-        
-        text_to_send = f"{txt}\n\nSpend more?"
+        text_to_send = f"XP Spent on {action.capitalize()}.\n\nSpend more?"
         reply_markup_to_send = create_xp_spend_yes_no_keyboard(parts[1])
 
-    # --- END OF DAY ---
     elif callback_data == 'end_of_day_start':
         eod_type = parts[1] if len(parts) > 1 else 'non_peaceful'
         text_to_send = "<b>END OF DAY PHASE</b>\n\nWhat difficulty level is being played?"
@@ -956,44 +916,21 @@ Track eventual quest progresses in the campaign journal"""
     elif callback_data.startswith('eod_'):
         difficulty = parts[0].split('_')[-1]
         is_peaceful = (parts[1] == 'peaceful')
-        
-        base_steps = "• Collect the Peaceful Encounter card and activate province effects, referring to the icons at the bottom of the card (no icon is explained in the gazetteer; 2 icons, both must be resolved). Then discard the card." if is_peaceful else "• Draw a Peaceful Encounter card and activate province effects, referring to the icons at the bottom of the card (no icon is explained in the gazetteer; 2 icons, both must be resolved). Then cycle the card."
+        base_steps = "• Activate province effects from Peaceful Encounter card." if is_peaceful else "• Draw/Activate province effects."
         heal = "2 HP" if difficulty == 'apprentice' else "1 HP"
-        
-        discard_block = ""
-        if difficulty == 'expert':
-            discard_block = """\nVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
-<b>YOU MUST DISCARD AN ITEM TO DO THE NEXT TWO STEPS</b>
-<i>If it is a food item, you can resolve the item's effect before discarding it</i>"""
-            end_discard_block = "\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
-        else:
-            discard_block = ""
-            end_discard_block = ""
-
-        text_to_send = f"""{base_steps}{discard_block}
-• Heal for {heal}
-• Remove 2 dice from cooldown track{end_discard_block}
-
-• Trade cards with other players
-• Trigger "<i>End of Day</i>" effects
-
-Proceed with a new day."""
+        discard_txt = "\n\n<b>EXPERT: Must discard an item to heal/remove dice.</b>" if difficulty == 'expert' else ""
+        text_to_send = f"""{base_steps}\n• Heal for {heal}\n• Remove 2 dice from CD track{discard_txt}\n\nProceed with a new day."""
         reply_markup_to_send = None
 
     if text_to_send:
         await query.edit_message_text(text=text_to_send, reply_markup=reply_markup_to_send, parse_mode=constants.ParseMode.HTML)
 
-# --- Main ---
 if __name__ == "__main__":
-    # Start the keep-alive server in a separate thread
     keep_alive()
-
     app = ApplicationBuilder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("gamephase", gamephase))
     app.add_handler(CommandHandler("battleround", battleround))
     app.add_handler(CallbackQueryHandler(button_handler))
-    
     print("Bot is running...")
-    # allowed_updates is optional but good practice to avoid conflict
     app.run_polling(allowed_updates=Update.ALL_TYPES)
